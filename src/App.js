@@ -19,7 +19,7 @@ const CameraFeed = ({ id, peopleCount, videoUrl }) => (
   <div className="camera-feed-card">
     <div>CAMERA {id}</div>
     <video
-      className="video-placeholder"
+      className="video-placehold~er"
       width="100%"
       height="250"
       autoPlay
@@ -105,10 +105,9 @@ const App = () => {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const res = await axios.get("http://192.168.1.18:8002/dashboard");
+        const res = await axios.get("http://192.168.1.18:8003/dashboard");
         setData(res.data.data);
-        console.log("kkkkkkkkkk", res.data.data.cam1
-)
+        console.log("jjjjjjjjjjjjjjj",res.data.data.cam1[0].heatmapData[0])   
       } catch (err) {
         console.error("Error fetching dashboard data:", err);
       }
@@ -117,8 +116,9 @@ const App = () => {
   }, []);
 
   const fetchByDate = async (date) => {
+    // http://192.168.1.18:8002/fetch_by_date?date=2025-11-01
     try {
-      const res = await axios.post(`http://192.168.1.18:8002/fetch_by_date?date=${date}`, { date });
+      const res = await axios.post(`http://192.168.1.18:8003/fetch_by_date?date=${date}`, { date });
       setChartData(res?.data?.data?.datas || []);
     } catch (err) {
       console.error("Error fetching data by date:", err);
@@ -127,12 +127,15 @@ const App = () => {
     
 
 
+  
+
 
   useEffect(() => {
     if (allDetections.length > 0) {
       const filtered = filterDetectionsByHour(hour);
       generateHeatmap(filtered);
       updateTimeDisplay(hour);
+      console.log("bbbbbbbbbb")
     }
   }, [hour, allDetections]);
   
@@ -158,7 +161,8 @@ const App = () => {
     setSelectedTime(time);
     setSelectedCamera("");
     setSelectedDate("");
-    const allCams = Object.values(data);
+    const allCams = Object.values(data.data);
+    console.log("kkkkkkkkkkkkkkk", allCams)
     const filtered = allCams.flatMap((cam) =>
       cam.datas ? cam.datas.filter((d) => d.time === time) : []
     );
@@ -313,6 +317,10 @@ const App = () => {
     <div className="dashboard-container">
       {/* HEADER */}
       <Grid container spacing={2} alignItems="center" style={{ marginBottom: "10px" }}>
+
+        <Grid item xs={3} style={{ textAlign: "center" }}>
+          <h1 style={{ margin: 0, fontSize: "28px", fontWeight: "600" }}>Multi-Tracking People</h1>
+        </Grid>
         <Grid item xs={3}>
           <FormControl fullWidth size="small">
             <InputLabel>Select Camera</InputLabel>
@@ -339,23 +347,9 @@ const App = () => {
           </FormControl>
         </Grid>
 
-        <Grid item xs={3}>
-          <FormControl fullWidth size="small">
-            <InputLabel>Select Time</InputLabel>
-            <Select value={selectedTime} onChange={(e) => handleTimeChange(e.target.value)}>
-              <MenuItem value="">All</MenuItem>
-              {selectedCamData.datas.map((d) => (
-                <MenuItem key={d.time} value={d.time}>
-                  {d.time}
-                </MenuItem>
-              ))}
-            </Select>
-          </FormControl>
-        </Grid>
+        
 
-        <Grid item xs={3} style={{ textAlign: "center" }}>
-          <h1 style={{ margin: 0, fontSize: "28px", fontWeight: "600" }}>Multi-Tracking People</h1>
-        </Grid>
+        
       </Grid>
 
       {/* LAYOUT */}
@@ -408,6 +402,20 @@ const App = () => {
                 <span className="small-metrics-value red">{selectedCamData.exits}</span>
               </div>
             </div>
+
+            <div style={{  borderRadius: "10px" }}>
+            <SummaryCard
+              title="TOTAL"
+              content={
+                <TotalMetricsContent
+                  entries={selectedCamData.entries}
+                  exit={selectedCamData.exits}
+                  total={selectedCamData.peopleInside}
+                />
+              }
+            />
+
+          </div>
           </div>
         </div>
 
@@ -460,21 +468,8 @@ const App = () => {
                   <span>23:59</span>
                 </div>
               </div>
-            </div>
-          </div>
 
-          <div style={{ height: "333px", borderRadius: "10px" }}>
-            <SummaryCard
-              title="TOTAL"
-              content={
-                <TotalMetricsContent
-                  entries={selectedCamData.entries}
-                  exit={selectedCamData.exits}
-                  total={selectedCamData.peopleInside}
-                />
-              }
-            />
-            <SummaryCard
+                <SummaryCard
               title="PEOPLE INSIDE"
               type="people-inside-card"
               count={selectedCamData.entries}
@@ -485,7 +480,10 @@ const App = () => {
                 />
               }
             />
+            </div>
           </div>
+
+          
         </div>
       </div>
     </div>
@@ -493,3 +491,6 @@ const App = () => {
 };
 
 export default App;
+
+
+

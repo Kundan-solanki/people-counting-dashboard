@@ -67,6 +67,7 @@ h1 {
     padding: 14px;
     box-sizing: border-box;
     margin-bottom: 18px;
+    width: 620px;
 }
 
 /* --- Camera Feed Section --- */
@@ -195,6 +196,7 @@ h1 {
     text-align: center;
     padding-bottom: 25px;
     height: 150px;
+        margin-top: 25px;
 }
 
 .value-large {
@@ -229,10 +231,11 @@ h1 {
 }
 
 .entries-breakdown, .total-breakdown {
-    flex: 1;
+    /* flex: 1; */
     display: flex;
     flex-direction: column;
-    height: 150px;
+    height: 164px;
+    width: 50%;
 }
 
 .entries-breakdown .small-metrics {
@@ -290,8 +293,8 @@ h1 {
 body {
   font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
   background: var(--bg);
-  color: #e0e0e0;
-  display: flex;
+  /* color: #e0e0e0; */
+  /* display: flex; */
   justify-content: center;
   align-items: center;
   min-height: 100vh;
